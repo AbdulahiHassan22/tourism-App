@@ -1,0 +1,15 @@
+node_modules/
+frontend/TourismApp2/node_modules/
+backend/node_modules/
+.env
+**/uploads/
+.expo/
+dist/
+build/
+*.log
+*.sqlite
+.DS_Store
+.vscode/
+.idea/
+secrets.json
+/*.tgz

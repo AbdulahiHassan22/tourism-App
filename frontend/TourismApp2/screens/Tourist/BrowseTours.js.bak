@@ -1,0 +1,33 @@
+﻿import React, { useEffect, useState } from "react";
+import { View, Text, FlatList, Pressable } from "react-native";
+import api from "../../api/client";
+
+export default function BrowseTours({ navigation }) {
+  const [tours, setTours] = useState([]);
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await api.get("/tours");
+        setTours(data);
+      } catch (e) {
+        console.warn(e.message);
+      }
+    })();
+  }, []);
+
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: "600", marginBottom: 10 }}>All Tours</Text>
+      <FlatList
+        data={tours}
+        keyExtractor={(i) => i._id}
+        renderItem={({ item }) => (
+          <Pressable onPress={() => navigation.navigate("TourDetails", { tour: item })} style={{ padding: 12, backgroundColor: "#fff", marginBottom: 8, borderRadius: 8 }}>
+            <Text style={{ fontWeight: "600" }}>{item.title}</Text>
+            <Text numberOfLines={2}>{item.description}</Text>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
+}

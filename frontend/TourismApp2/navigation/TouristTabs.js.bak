@@ -1,0 +1,28 @@
+﻿import React from "react";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import Overview from "../screens/Admin/Overview";
+import Users from "../screens/Admin/Users";
+import Transactions from "../screens/Admin/Transactions";
+import Settings from "../screens/Admin/Settings";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+
+const Tab = createBottomTabNavigator();
+
+export default function AdminTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: ({ color, size }) => {
+          const map = { Overview: "view-dashboard", Users: "account-multiple", Transactions: "file-document", Settings: "cog" };
+          return <MaterialCommunityIcons name={map[route.name] ?? "cog"} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Overview" component={Overview} />
+      <Tab.Screen name="Users" component={Users} />
+      <Tab.Screen name="Transactions" component={Transactions} />
+      <Tab.Screen name="Settings" component={Settings} />
+    </Tab.Navigator>
+  );
+}

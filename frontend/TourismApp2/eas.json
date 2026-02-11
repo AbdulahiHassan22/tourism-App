@@ -1,0 +1,16 @@
+{
+  "cli": { "version": ">= 2.0.0" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": true }
+    },
+    "production": {
+      "developmentClient": false,
+      "android": { "buildType": "app-bundle" },
+      "ios": {}
+    }
+  }
+}

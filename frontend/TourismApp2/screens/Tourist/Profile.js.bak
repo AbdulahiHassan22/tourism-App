@@ -1,0 +1,17 @@
+﻿import React, { useContext } from "react";
+import { View, Text, Pressable } from "react-native";
+import { AuthContext } from "../../context/AuthContext";
+
+export default function Profile() {
+  const { auth, signOut } = useContext(AuthContext);
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: "600" }}>Profile</Text>
+      <Text style={{ marginTop: 12 }}>Email: {auth?.user?.email}</Text>
+      <Text>Role: {auth?.user?.role}</Text>
+      <Pressable onPress={signOut} style={{ marginTop: 20, backgroundColor: "#ff3b30", padding: 12, borderRadius: 8, alignItems: "center" }}>
+        <Text style={{ color: "#fff" }}>Sign out</Text>
+      </Pressable>
+    </View>
+  );
+}

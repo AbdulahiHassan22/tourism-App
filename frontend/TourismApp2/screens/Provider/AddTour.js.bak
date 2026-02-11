@@ -1,0 +1,100 @@
+﻿ // filepath: c:\Users\hp\Downloads\tourism-blockchain-project\frontend\TourismApp2\screens\Provider\AddTour.js
+import React, { useState, useContext } from "react";
+import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, StyleSheet, ScrollView, Image } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import TouristBase from "../Tourist/TouristBase";
+import api from "../../api/client";
+import { AuthContext } from "../../context/AuthContext";
+
+export default function AddTour({ navigation }) {
+  const { auth } = useContext(AuthContext);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [seatsAvailable, setSeatsAvailable] = useState("1");
+  const [price, setPrice] = useState("");
+  const [imageUri, setImageUri] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function pickImage() {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') { Alert.alert("Permission required", "Allow access to photos to upload an image."); return; }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        quality: 0.8
+      });
+
+      if (!result.cancelled) setImageUri(result.uri);
+    } catch (err) {
+      console.warn("pickImage error", err);
+      Alert.alert("Error", "Could not pick image");
+    }
+  }
+
+  async function create() {
+    if (!title || !price) { Alert.alert("Validation", "Title and price are required"); return; }
+    setLoading(true);
+    try {
+      const form = new FormData();
+      form.append("title", title);
+      form.append("description", description || "");
+      form.append("location", location || "");
+      form.append("seatsAvailable", String(Number(seatsAvailable) || 0));
+      form.append("price", String(Number(price) || 0));
+
+      if (imageUri) {
+        const uriParts = imageUri.split('.');
+        const fileExt = uriParts[uriParts.length - 1] || 'jpg';
+        const mimeType = fileExt.toLowerCase() === 'png' ? 'image/png' : 'image/jpeg';
+        form.append("image", {
+          uri: imageUri,
+          name: `photo.${fileExt}`,
+          type: mimeType
+        });
+      }
+
+      const headers = { "Content-Type": "multipart/form-data" };
+      if (auth?.token) headers.Authorization = "Bearer " + auth.token;
+
+      await api.post("/tours", form, { headers });
+
+      navigation.goBack();
+    } catch (err) {
+      console.warn("create tour error", err?.response?.data || err?.message);
+      Alert.alert("Error", err?.response?.data?.error || err?.message || "Failed to create tour");
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <TouristBase title="Add tour">
+      <ScrollView>
+        <TextInput placeholder="Title" placeholderTextColor="#9FB0C8" style={styles.input} value={title} onChangeText={setTitle} />
+        <TextInput placeholder="Description" placeholderTextColor="#9FB0C8" style={[styles.input, { height: 100 }]} multiline value={description} onChangeText={setDescription} />
+        <TextInput placeholder="Location" placeholderTextColor="#9FB0C8" style={styles.input} value={location} onChangeText={setLocation} />
+        <TextInput placeholder="Seats available" placeholderTextColor="#9FB0C8" style={styles.input} keyboardType="numeric" value={seatsAvailable} onChangeText={setSeatsAvailable} />
+        <TextInput placeholder="Price" placeholderTextColor="#9FB0C8" style={styles.input} keyboardType="numeric" value={price} onChangeText={setPrice} />
+
+        <TouchableOpacity onPress={pickImage} style={styles.pickBtn}>
+          <Text style={{ color: "#fff" }}>{imageUri ? "Change Image" : "Pick Image"}</Text>
+        </TouchableOpacity>
+
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={{ width: "100%", height: 200, borderRadius: 8, marginBottom: 10 }} />
+        ) : null}
+
+        <TouchableOpacity style={styles.save} onPress={create} disabled={loading}>
+          {loading ? <ActivityIndicator color="#071032" /> : <Text style={{ color:"#071032", fontWeight:"800" }}>Create tour</Text>}
+        </TouchableOpacity>
+      </ScrollView>
+    </TouristBase>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: { backgroundColor:"rgba(255,255,255,0.02)", color:"#E6EEF8", padding:12, borderRadius:8, marginBottom:10 },
+  save: { backgroundColor:"#4F46E5", padding:12, borderRadius:10, alignItems:"center", marginTop:6 },
+  pickBtn: { backgroundColor:"#2563EB", padding:10, borderRadius:8, alignItems:"center", marginBottom:10 }
+});

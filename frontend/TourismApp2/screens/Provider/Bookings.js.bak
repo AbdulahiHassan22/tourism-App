@@ -1,0 +1,40 @@
+﻿import React, { useEffect, useState } from "react";
+import { View, Text, FlatList, Pressable, Alert } from "react-native";
+import api from "../../api/client";
+
+export default function Bookings() {
+  const [bookings, setBookings] = useState([]);
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await api.get("/bookings");
+        setBookings(data);
+      } catch (e) {
+        console.warn(e.message);
+      }
+    })();
+  }, []);
+
+  const confirm = async (id) => {
+    try {
+      await api.put(`/bookings/${id}/confirm`);
+      Alert.alert("Confirmed");
+    } catch (e) {
+      Alert.alert("Error", e.response?.data?.error || e.message);
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <FlatList data={bookings} keyExtractor={(i) => i._id} renderItem={({ item }) => (
+        <View style={{ padding: 12, backgroundColor: "#fff", marginBottom: 8, borderRadius: 8 }}>
+          <Text style={{ fontWeight: "600" }}>{item.tour?.title || item.tour}</Text>
+          <Text>Status: {item.status}</Text>
+          <Pressable onPress={() => confirm(item._id)} style={{ marginTop: 8, backgroundColor: "#0A8754", padding: 8, borderRadius: 6, alignItems: "center" }}>
+            <Text style={{ color: "#fff" }}>Confirm</Text>
+          </Pressable>
+        </View>
+      )} />
+    </View>
+  );
+}

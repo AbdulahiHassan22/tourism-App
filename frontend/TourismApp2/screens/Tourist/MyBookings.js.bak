@@ -1,0 +1,33 @@
+﻿import React, { useEffect, useState } from "react";
+import { View, Text, FlatList, Pressable } from "react-native";
+import api from "../../api/client";
+
+export default function MyBookings({ navigation }) {
+  const [bookings, setBookings] = useState([]);
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await api.get("/bookings");
+        setBookings(data);
+      } catch (e) {
+        console.warn(e.message);
+      }
+    })();
+  }, []);
+
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: "600", marginBottom: 10 }}>My Bookings</Text>
+      <FlatList
+        data={bookings}
+        keyExtractor={(i) => i._id}
+        renderItem={({ item }) => (
+          <Pressable style={{ padding: 12, backgroundColor: "#fff", marginBottom: 8, borderRadius: 8 }}>
+            <Text style={{ fontWeight: "600" }}>{item.tour?.title || item.tour}</Text>
+            <Text>Status: {item.status}</Text>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
+}

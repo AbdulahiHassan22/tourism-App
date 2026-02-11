@@ -1,0 +1,38 @@
+﻿import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const BASE_URL = "http://10.32.193.214:5000"; // update if needed
+
+const api = axios.create({
+  baseURL: BASE_URL,
+  headers: { "Content-Type": "application/json" },
+  timeout: 15000,
+});
+
+export async function setAuthToken(token) {
+  if (token) {
+    api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    await AsyncStorage.setItem("token", token);
+  } else {
+    delete api.defaults.headers.common["Authorization"];
+    await AsyncStorage.removeItem("token");
+  }
+}
+
+api.interceptors.request.use((req) => {
+  console.log("[API] Request:", req.method?.toUpperCase(), req.baseURL + req.url, req.data || "");
+  return req;
+});
+
+api.interceptors.response.use(
+  (res) => {
+    console.log("[API] Response:", res.status, res.data);
+    return res.data;
+  },
+  (err) => {
+    console.error("[API] Error", err.message, err.response?.data || "");
+    throw err;
+  }
+);
+
+export default api;

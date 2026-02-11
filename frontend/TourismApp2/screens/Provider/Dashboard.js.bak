@@ -1,0 +1,23 @@
+﻿import React, { useEffect, useState } from "react";
+import { View, Text, FlatList } from "react-native";
+import api from "../../api/client";
+
+export default function Dashboard() {
+  const [summary, setSummary] = useState({});
+  useEffect(() => {
+    (async () => {
+      try {
+        const tours = await api.get("/tours");
+        setSummary({ tours: tours.length });
+      } catch (e) {
+        console.warn(e.message);
+      }
+    })();
+  }, []);
+  return (
+    <View style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: "600" }}>Provider Dashboard</Text>
+      <Text style={{ marginTop: 12 }}>Tours: {summary.tours ?? 0}</Text>
+    </View>
+  );
+}
